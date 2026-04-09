@@ -3,656 +3,320 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Typing Master - Improve Your Typing Speed</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>TERMINAL // Typing_Master_OS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
-            --secondary: #8b5cf6;
-            --dark: #0f172a;
-            --dark-light: #1e293b;
-            --text: #f8fafc;
-            --text-muted: #94a3b8;
-            --bg: #020617;
-            --card-bg: #1e293b;
-            --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --bg: #050505;
+            --main: #00ff41;
+            --sub: #004411;
+            --text: #d2ffd2;
+            --error: #ff3333;
+            --font: 'Fira Code', monospace;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg);
-            color: var(--text);
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background-color: var(--bg); 
+            color: var(--main); 
+            font-family: var(--font); 
             line-height: 1.6;
             overflow-x: hidden;
+            /* Scanline Effect */
+            background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                              linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 3px 100%;
         }
 
         /* NAVBAR */
         .navbar {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: rgba(2, 6, 23, 0.9);
-            backdrop-filter: blur(20px);
+            top: 0; width: 100%;
+            background: rgba(5, 5, 5, 0.9);
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid var(--sub);
             padding: 1rem 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
             z-index: 1000;
-            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
         }
 
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+        .logo { font-weight: bold; font-size: 1.2rem; letter-spacing: -1px; }
+        .logo span { color: var(--text); }
 
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-        }
-
-        .nav-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.3s ease;
-        }
-
-        .nav-links a:hover {
-            color: var(--primary);
-        }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: var(--sub); text-decoration: none; font-size: 0.8rem; text-transform: uppercase; transition: 0.3s; }
+        .nav-links a:hover { color: var(--main); }
 
         .nav-btn {
-            background: var(--gradient);
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .nav-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.4);
-        }
-
-        .mobile-menu-btn {
-            display: none;
-            background: none;
-            border: none;
-            color: var(--text);
-            font-size: 1.5rem;
-            cursor: pointer;
+            border: 1px solid var(--main);
+            padding: 0.5rem 1.2rem;
+            color: var(--main) !important;
         }
 
         /* HERO SECTION */
         .hero {
-            min-height: 100vh;
+            height: 100vh;
             display: flex;
-            align-items: center;
+            flex-direction: column;
             justify-content: center;
-            padding: 8rem 5% 4rem;
+            align-items: center;
+            text-align: center;
+            padding: 0 5%;
             position: relative;
             overflow: hidden;
         }
 
-        .hero::before {
-            content: '';
+        #matrix-canvas {
             position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
-            animation: pulse 15s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.15;
         }
 
         .hero-content {
-            text-align: center;
-            max-width: 900px;
             z-index: 1;
+            background: rgba(5, 5, 5, 0.6);
+            padding: 3rem;
+            border-radius: 4px;
         }
 
-        .hero h1 {
-            font-size: 4rem;
-            font-weight: 800;
-            margin-bottom: 1.5rem;
-            line-height: 1.1;
+        .boot-status {
+            color: var(--sub);
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
         }
 
-        .hero h1 span {
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+        /* GLITCH EFFECT */
+        .glitch {
+            position: relative;
+            font-size: clamp(2rem, 8vw, 4.5rem);
+            text-transform: uppercase;
+            color: var(--text);
+            margin-bottom: 1rem;
+        }
+
+        .glitch span { color: var(--main); text-shadow: 0 0 15px var(--main); }
+
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.8;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            20% { clip: rect(62px, 9999px, 42px, 0); }
+            100% { clip: rect(89px, 9999px, 98px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            100% { clip: rect(10px, 9999px, 30px, 0); }
         }
 
         .typing-text {
-            font-size: 1.5rem;
-            color: var(--text-muted);
-            margin-bottom: 2rem;
-            min-height: 2rem;
-        }
-
-        .typing-text::after {
-            content: '|';
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-            0%, 50% { opacity: 1; }
-            51%, 100% { opacity: 0; }
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            flex-wrap: wrap;
+            font-size: 1.1rem;
+            color: var(--main);
+            margin-bottom: 3rem;
+            height: 1.5rem;
+            opacity: 0.8;
         }
 
         .btn-primary {
-            background: var(--gradient);
-            color: white;
-            padding: 1rem 2.5rem;
-            border-radius: 50px;
+            background: var(--main);
+            color: var(--bg);
+            padding: 1.2rem 2.5rem;
             text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: 0.3s;
             display: inline-block;
+            border: 1px solid var(--main);
+            position: relative;
+            z-index: 2;
         }
 
         .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 50px rgba(99, 102, 241, 0.5);
+            background: var(--bg);
+            color: var(--main);
+            box-shadow: 0 0 20px var(--main);
         }
 
-        .btn-secondary {
-            background: transparent;
-            color: var(--text);
-            padding: 1rem 2.5rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-            border: 2px solid var(--primary);
-            transition: all 0.3s ease;
-            display: inline-block;
-        }
-
-        .btn-secondary:hover {
-            background: var(--primary);
-            color: white;
-        }
-
-        /* FEATURES SECTION */
-        .features {
-            padding: 6rem 5%;
-            background: var(--dark-light);
-        }
-
-        .section-title {
-            text-align: center;
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-
-        .section-subtitle {
-            text-align: center;
-            color: var(--text-muted);
-            margin-bottom: 4rem;
-            font-size: 1.1rem;
-        }
+        /* UTILITY */
+        .section { padding: 8rem 5%; border-top: 1px solid var(--sub); }
+        .section-title { font-size: 1.5rem; margin-bottom: 3rem; text-transform: uppercase; }
 
         .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .feature-card {
-            background: var(--card-bg);
-            padding: 2rem;
-            border-radius: 20px;
-            text-align: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: 1px solid rgba(99, 102, 241, 0.1);
-        }
-
-        .feature-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.2);
-        }
-
-        .feature-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-
-        .feature-card h3 {
-            font-size: 1.3rem;
-            margin-bottom: 0.5rem;
-            color: var(--text);
-        }
-
-        .feature-card p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        /* PREVIEW SECTION */
-        .preview {
-            padding: 6rem 5%;
-        }
-
-        .preview-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .preview-text h2 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-        }
-
-        .preview-text p {
-            color: var(--text-muted);
-            margin-bottom: 1.5rem;
-            font-size: 1.1rem;
-        }
-
-        .preview-image {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 2rem;
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .preview-image:hover {
-            transform: scale(1.02);
-            box-shadow: 0 30px 80px rgba(99, 102, 241, 0.3);
-        }
-
-        .preview-mockup {
-            background: #050505;
-            border-radius: 10px;
-            padding: 1.5rem;
-            font-family: 'Fira Code', monospace;
-            font-size: 0.9rem;
-            color: #00ff41;
-            border: 1px solid #00ff41;
-        }
-
-        .preview-mockup .line {
-            margin-bottom: 0.5rem;
-        }
-
-        .preview-mockup .correct {
-            color: #00ff41;
-        }
-
-        .preview-mockup .incorrect {
-            background: #ff3333;
-            color: white;
-            padding: 0 2px;
-            border-radius: 2px;
-        }
-
-        /* HOW IT WORKS SECTION */
-        .how-it-works {
-            padding: 6rem 5%;
-            background: var(--dark-light);
-        }
-
-        .steps-container {
-            max-width: 1200px;
-            margin: 0 auto;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 2rem;
         }
 
-        .step-card {
-            text-align: center;
+        .feature-card {
+            border: 1px solid var(--sub);
             padding: 2rem;
-            position: relative;
+            transition: 0.3s;
         }
 
-        .step-number {
-            width: 60px;
-            height: 60px;
-            background: var(--gradient);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin: 0 auto 1.5rem;
+        .feature-card:hover {
+            border-color: var(--main);
+            background: rgba(0, 255, 65, 0.05);
         }
 
-        .step-card h3 {
-            font-size: 1.3rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .step-card p {
-            color: var(--text-muted);
-        }
-
-        /* CTA SECTION */
-        .cta {
-            padding: 8rem 5%;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .cta::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: var(--gradient);
-            opacity: 0.1;
-        }
-
-        .cta-content {
-            position: relative;
-            z-index: 1;
+        .preview-mockup {
+            background: #000;
+            border: 1px solid var(--main);
+            padding: 2rem;
+            text-align: left;
             max-width: 800px;
             margin: 0 auto;
+            position: relative;
         }
 
-        .cta h2 {
-            font-size: 3rem;
-            font-weight: 800;
-            margin-bottom: 1.5rem;
-        }
-
-        .cta p {
-            color: var(--text-muted);
-            margin-bottom: 2.5rem;
-            font-size: 1.2rem;
-        }
-
-        /* FOOTER */
         .footer {
-            padding: 3rem 5%;
-            background: var(--dark);
-            border-top: 1px solid rgba(99, 102, 241, 0.1);
-        }
-
-        .footer-content {
-            max-width: 1200px;
-            margin: 0 auto;
+            padding: 4rem 5%;
+            border-top: 1px solid var(--sub);
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 2rem;
+            font-size: 0.7rem;
+            color: var(--sub);
         }
 
-        .footer-logo {
-            font-size: 1.3rem;
-            font-weight: 700;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+        .fade-in { opacity: 0; transform: translateY(20px); transition: 0.8s; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
 
-        .footer-links {
-            display: flex;
-            gap: 2rem;
-        }
-
-        .footer-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        .footer-links a:hover {
-            color: var(--primary);
-        }
-
-        .footer-copyright {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        /* ANIMATIONS */
-        .fade-in {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.6s ease, transform 0.6s ease;
-        }
-
-        .fade-in.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* RESPONSIVE */
         @media (max-width: 768px) {
-            .navbar {
-                padding: 1rem;
-            }
-
-            .nav-links {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                right: 0;
-                background: var(--dark-light);
-                flex-direction: column;
-                padding: 2rem;
-                gap: 1.5rem;
-                text-align: center;
-            }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .mobile-menu-btn {
-                display: block;
-            }
-
-            .hero h1 {
-                font-size: 2.5rem;
-            }
-
-            .preview-container {
-                grid-template-columns: 1fr;
-            }
-
-            .cta h2 {
-                font-size: 2rem;
-            }
-
-            .footer-content {
-                flex-direction: column;
-                text-align: center;
-            }
+            .nav-links { display: none; }
+            .hero-content { padding: 1.5rem; }
         }
     </style>
 </head>
 <body>
-    <!-- NAVBAR -->
+
     <nav class="navbar">
-        <div class="logo">Typing Master</div>
+        <div class="logo">SPEEDTEST<span>_OS</span></div>
         <ul class="nav-links">
             <li><a href="#features">Features</a></li>
-            <li><a href="#preview">Preview</a></li>
-            <li><a href="#how-it-works">How It Works</a></li>
-            <li><a href="game.html" class="nav-btn">Start</a></li>
+            <li><a href="#preview">Log_Preview</a></li>
+            <li><a href="game.html" class="nav-btn">Execute_Start</a></li>
         </ul>
-        <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
     </nav>
 
-    <!-- HERO SECTION -->
     <section class="hero">
+        <canvas id="matrix-canvas"></canvas>
         <div class="hero-content fade-in">
-            <h1>Master Your <span>Typing Speed</span></h1>
+            <div class="boot-status">[BOOTING_VERSION_2.0.4]</div>
+            <h1 class="glitch" data-text="TERMINAL TYPE_MASTER">
+                TERMINAL <span>TYPE_MASTER</span>
+            </h1>
             <p class="typing-text" id="typing-text"></p>
-            <div class="hero-buttons">
-                <a href="game.html" class="btn-primary">Start Typing</a>
-                <a href="#features" class="btn-secondary">Learn More</a>
-            </div>
+            <a href="game.html" class="btn-primary">Initialize_Session</a>
         </div>
     </section>
 
-    <!-- FEATURES SECTION -->
-    <section class="features" id="features">
-        <h2 class="section-title fade-in">Powerful Features</h2>
-        <p class="section-subtitle fade-in">Everything you need to improve your typing skills</p>
+    <section class="section" id="features">
+        <h2 class="section-title fade-in">System_Capabilities</h2>
         <div class="features-grid">
             <div class="feature-card fade-in">
-                <div class="feature-icon">⚡</div>
-                <h3>Real-time Speed Tracking</h3>
-                <p>Monitor your WPM (Words Per Minute) in real-time as you type</p>
+                <span class="feature-icon">01</span>
+                <h3>REAL-TIME_WPM</h3>
+                <p>Advanced algorithmic tracking of keystrokes per minute with zero latency feedback loop.</p>
             </div>
             <div class="feature-card fade-in">
-                <div class="feature-icon">🎯</div>
-                <h3>Accuracy Measurement</h3>
-                <p>Track your accuracy percentage and identify areas for improvement</p>
+                <span class="feature-icon">02</span>
+                <h3>ACC_METRICS</h3>
+                <p>Bit-level accuracy measurement identifying specific character failures in your buffer.</p>
             </div>
             <div class="feature-card fade-in">
-                <div class="feature-icon">🧠</div>
-                <h3>Smart Word System</h3>
-                <p>Choose from multiple difficulty levels and word categories</p>
-            </div>
-            <div class="feature-card fade-in">
-                <div class="feature-icon">📊</div>
-                <h3>Performance Stats</h3>
-                <p>View your typing history and track your progress over time</p>
+                <span class="feature-icon">03</span>
+                <h3>CODE_MODE</h3>
+                <p>Toggle between linguistic prose and raw syntax libraries for developers.</p>
             </div>
         </div>
     </section>
 
-    <!-- PREVIEW SECTION -->
-    <section class="preview" id="preview">
-        <div class="preview-container">
-            <div class="preview-text fade-in">
-                <h2>See It In Action</h2>
-                <p>Experience our sleek terminal-inspired interface designed for maximum focus and minimal distraction. The clean layout helps you concentrate on what matters - improving your typing speed.</p>
-                <p>With real-time feedback, customizable settings, and a history log, you'll have all the tools you need to become a typing master.</p>
-                <a href="game.html" class="btn-primary">Try It Now</a>
+    <section class="section" id="preview">
+        <div class="preview-mockup fade-in">
+            <div style="color:var(--sub)">// SESSION_SNAPSHOT</div>
+            <div>ROOT@TERMINAL:~$ <span style="color:var(--text)">run speedtest --mode=hard</span></div>
+            <div>WPM: <span style="color:var(--text)">84</span> | ACC: <span style="color:var(--text)">97%</span></div>
+            <div style="margin-top: 2rem; color: var(--main);">
+                encryption protocol <span style="background:var(--error); color:white;">algrithm</span> firewall
             </div>
-            <div class="preview-image fade-in">
-                <div class="preview-mockup">
-                    <div class="line">ROOT@TERMINAL:~$ typing_test</div>
-                    <div class="line">WPM: 65  ACC: 98%  TIME: 25</div>
-                    <div class="line" style="margin-top: 1rem; color: #004411;">
-                        <span class="correct">encryption</span> <span class="correct">protocol</span> <span class="correct">algorithm</span>
-                    </div>
-                    <div class="line" style="color: #004411;">
-                        <span class="incorrect">f</span><span class="correct">irewall</span> <span class="correct">database</span> <span class="correct">interface</span>
-                    </div>
-                    <div class="line" style="color: #004411;">
-                        <span>bandwidth</span> <span>connectivity</span> <span>framework</span>
-                    </div>
-                    <div class="line" style="margin-top: 1rem; color: #004411;">[STATUS: LIVE 14:32:45]</div>
-                </div>
-            </div>
+            <div style="margin-top: 1rem; color:var(--sub)">[STATUS: SYSTEM_READY]</div>
         </div>
     </section>
 
-    <!-- HOW IT WORKS SECTION -->
-    <section class="how-it-works" id="how-it-works">
-        <h2 class="section-title fade-in">How It Works</h2>
-        <p class="section-subtitle fade-in">Start improving your typing in three simple steps</p>
-        <div class="steps-container">
-            <div class="step-card fade-in">
-                <div class="step-number">1</div>
-                <h3>Click Start</h3>
-                <p>Launch the game and choose your preferred difficulty level and time duration</p>
-            </div>
-            <div class="step-card fade-in">
-                <div class="step-number">2</div>
-                <h3>Type Words</h3>
-                <p>Type the displayed words as fast and accurately as possible. The timer starts on your first keystroke</p>
-            </div>
-            <div class="step-card fade-in">
-                <div class="step-number">3</div>
-                <h3>See Results</h3>
-                <p>View your WPM, accuracy, and save your results to track progress over time</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA SECTION -->
-    <section class="cta">
-        <div class="cta-content fade-in">
-            <h2>Ready to Type Faster?</h2>
-            <p>Join thousands of users improving their typing skills every day</p>
-            <a href="game.html" class="btn-primary" style="font-size: 1.3rem; padding: 1.2rem 3rem;">Start Typing Now</a>
-        </div>
-    </section>
-
-    <!-- FOOTER -->
     <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-logo">Typing Master</div>
-            <div class="footer-links">
-                <a href="#features">Features</a>
-                <a href="#preview">Preview</a>
-                <a href="#how-it-works">How It Works</a>
-            </div>
-            <div class="footer-copyright">© 2024 Typing Master. All rights reserved.</div>
-        </div>
+        <div>© 2026 TERMINAL_TYPING_MASTER. LOCAL_HOST</div>
+        <div style="color:var(--main)">LINK_ESTABLISHED // Philippines_Region</div>
+        <div>STAY_PRODUCTIVE</div>
     </footer>
 
     <script>
-        // Mobile menu toggle
-        function toggleMenu() {
-            document.querySelector('.nav-links').classList.toggle('active');
+        // --- MATRIX ANIMATION ---
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%#&@".split("");
+        const fontSize = 16;
+        const columns = Math.floor(width / fontSize);
+        const drops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(5, 5, 5, 0.05)";
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = "#00ff41";
+            ctx.font = fontSize + "px monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = characters[Math.floor(Math.random() * characters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
         }
 
-        // Typing animation
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        setInterval(drawMatrix, 50);
+
+        // --- TYPING ANIMATION ---
         const phrases = [
-            "Improve your typing speed and accuracy",
-            "Boost your productivity with faster typing",
-            "Master the keyboard with practice",
-            "Track your progress over time"
+            "> Initializing neural link...",
+            "> Optimizing keystroke buffer...",
+            "> Mastering the terminal interface...",
+            "> High-speed data entry enabled."
         ];
         let phraseIndex = 0;
         let charIndex = 0;
@@ -661,18 +325,13 @@
 
         function typeAnimation() {
             const currentPhrase = phrases[phraseIndex];
-            
-            if (isDeleting) {
-                typingElement.textContent = currentPhrase.substring(0, charIndex - 1);
-                charIndex--;
-            } else {
-                typingElement.textContent = currentPhrase.substring(0, charIndex + 1);
-                charIndex++;
-            }
+            typingElement.textContent = isDeleting 
+                ? currentPhrase.substring(0, charIndex--) 
+                : currentPhrase.substring(0, charIndex++);
 
-            let typeSpeed = isDeleting ? 50 : 100;
+            let typeSpeed = isDeleting ? 30 : 60;
 
-            if (!isDeleting && charIndex === currentPhrase.length) {
+            if (!isDeleting && charIndex === currentPhrase.length + 1) {
                 typeSpeed = 2000;
                 isDeleting = true;
             } else if (isDeleting && charIndex === 0) {
@@ -680,36 +339,19 @@
                 phraseIndex = (phraseIndex + 1) % phrases.length;
                 typeSpeed = 500;
             }
-
             setTimeout(typeAnimation, typeSpeed);
         }
 
         typeAnimation();
 
-        // Scroll animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
+        // --- INTERSECTION OBSERVER ---
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
+                if (entry.isIntersecting) entry.target.classList.add('visible');
             });
-        }, observerOptions);
+        }, { threshold: 0.1 });
 
-        document.querySelectorAll('.fade-in').forEach(el => {
-            observer.observe(el);
-        });
-
-        // Close mobile menu when clicking a link
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                document.querySelector('.nav-links').classList.remove('active');
-            });
-        });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
     </script>
 </body>
 </html>
