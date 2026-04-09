@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TERMINAL // Speedtest_OS</title>
+    <title>TERMINAL // Typing_Master_OS</title>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #050505;
             --main: #00ff41;
-            --caret: #00ff41;
             --sub: #004411;
             --text: #d2ffd2;
             --error: #ff3333;
@@ -22,373 +21,337 @@
             background-color: var(--bg); 
             color: var(--main); 
             font-family: var(--font); 
-            height: 100vh; 
-            display: flex; 
-            overflow: hidden;
-            background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            line-height: 1.6;
+            overflow-x: hidden;
+            /* Scanline Effect */
+            background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                              linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
             background-size: 100% 3px, 3px 100%;
         }
 
-        /* STARTUP MODAL */
-        #startup-modal {
+        /* NAVBAR */
+        .navbar {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            backdrop-filter: blur(10px);
+            top: 0; width: 100%;
+            background: rgba(5, 5, 5, 0.9);
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid var(--sub);
+            padding: 1rem 5%;
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
             z-index: 1000;
-            transition: opacity 0.4s ease;
         }
 
-        .modal-content {
-            background: var(--bg);
+        .logo { font-weight: bold; font-size: 1.2rem; letter-spacing: -1px; }
+        .logo span { color: var(--text); }
+
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: var(--sub); text-decoration: none; font-size: 0.8rem; text-transform: uppercase; transition: 0.3s; }
+        .nav-links a:hover { color: var(--main); }
+
+        .nav-btn {
             border: 1px solid var(--main);
-            padding: 2.5rem;
-            max-width: 600px;
-            width: 90%;
-            box-shadow: 0 0 40px rgba(0, 255, 65, 0.15);
+            padding: 0.5rem 1.2rem;
+            color: var(--main) !important;
         }
 
-        .modal-header {
-            font-size: 1.3rem;
-            margin-bottom: 1rem;
-            color: var(--text);
-            text-align: center;
-            letter-spacing: 2px;
-        }
-
-        .guide-box {
-            background: rgba(0, 255, 65, 0.05);
-            padding: 1.5rem;
-            border-left: 2px solid var(--main);
-            margin-bottom: 2rem;
-        }
-
-        .guide-item {
-            margin-bottom: 12px;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        .guide-key { color: var(--text); font-weight: bold; min-width: 80px; }
-        .guide-desc { color: var(--main); opacity: 0.8; }
-
-        .btn-init {
-            display: block;
-            width: 100%;
-            background: var(--main);
-            color: var(--bg);
-            border: none;
-            padding: 15px;
-            font-family: var(--font);
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-            text-transform: uppercase;
-        }
-
-        .btn-init:hover { background: var(--text); box-shadow: 0 0 20px var(--main); }
-
-        /* DASHBOARD LAYOUT */
-        .dashboard {
-            display: grid;
-            grid-template-columns: 2.5fr 1fr;
-            width: 100%;
-            max-width: 1400px;
-            margin: 0 auto;
+        /* HERO SECTION */
+        .hero {
             height: 100vh;
-            padding: 2rem;
-            gap: 2rem;
-            z-index: 10;
-        }
-
-        .main-game-area {
             display: flex;
             flex-direction: column;
-            border-right: 1px solid var(--sub);
-            padding-right: 2rem;
-            min-width: 0;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 5%;
+            position: relative;
+            overflow: hidden;
         }
 
-        .controls-header { display: flex; justify-content: space-between; margin-bottom: 1.5rem; }
-        .nav-group { display: flex; gap: 12px; align-items: center; font-size: 0.75rem; }
-        .nav-label { color: var(--sub); font-weight: bold; }
-        .btn-config { color: var(--sub); cursor: pointer; border: none; background: none; font-family: var(--font); padding: 4px 8px; transition: 0.2s; }
-        .btn-config.active { color: var(--main); text-shadow: 0 0 10px var(--main); border-bottom: 1px solid var(--main); }
-
-        .top-bar { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--sub); }
-        .stats-row { display: flex; gap: 1.5rem; }
-        .stat-group .label { font-size: 0.6rem; color: var(--sub); text-transform: uppercase; }
-        .stat-group .value { color: var(--main); font-size: 1.4rem; font-weight: bold; }
-
-        #progress-container { width: 100%; height: 2px; background: var(--sub); margin-bottom: 2rem; }
-        #progress-bar { height: 100%; background: var(--main); width: 0%; transition: width 0.3s linear; }
-
-        #typing-area { position: relative; font-size: 1.5rem; line-height: 1.4; height: 100px; overflow: hidden; user-select: none; }
-        #words-wrapper { display: flex; flex-wrap: wrap; gap: 0.6em; position: relative; transition: transform 0.25s ease; }
-        .word { color: var(--sub); }
-        .letter.correct { color: var(--main); text-shadow: 0 0 5px var(--main); }
-        .letter.incorrect { background: var(--error); color: white; border-radius: 2px; }
-
-        #caret { 
-            position: absolute; width: 8px; height: 1.2em; background: var(--caret); 
-            box-shadow: 0 0 10px var(--main); animation: blink 0.8s infinite; 
-            z-index: 10; transition: left 0.08s linear, top 0.1s linear; 
+        #matrix-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.15;
         }
 
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
-        #hidden-input { position: absolute; opacity: 0; pointer-events: none; }
+        .hero-content {
+            z-index: 1;
+            background: rgba(5, 5, 5, 0.6);
+            padding: 3rem;
+            border-radius: 4px;
+        }
 
-        .history-panel { background: rgba(0, 255, 65, 0.02); display: flex; flex-direction: column; overflow: hidden; }
-        .panel-header { font-size: 0.8rem; color: var(--sub); margin-bottom: 1rem; border-bottom: 1px solid var(--sub); padding-bottom: 5px; }
-        #history-list { list-style: none; overflow-y: auto; flex-grow: 1; }
-        .history-item { margin-bottom: 10px; padding: 10px; border: 1px solid var(--sub); font-size: 0.75rem; border-left: 3px solid var(--main); }
-        .log-time { color: var(--sub); font-size: 0.65rem; margin-bottom: 4px; }
+        .boot-status {
+            color: var(--sub);
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+        }
 
-        .bottom-bar { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--sub); font-size: 0.7rem; color: var(--sub); display: flex; justify-content: space-between; }
-        #live-clock { color: var(--main); font-weight: bold; }
+        /* GLITCH EFFECT */
+        .glitch {
+            position: relative;
+            font-size: clamp(2rem, 8vw, 4.5rem);
+            text-transform: uppercase;
+            color: var(--text);
+            margin-bottom: 1rem;
+        }
 
-        @media (max-width: 850px) {
-            .dashboard { grid-template-columns: 1fr; height: auto; padding: 1rem; }
-            .main-game-area { border-right: none; padding-right: 0; margin-bottom: 2rem; }
-            .controls-header { flex-direction: column; gap: 15px; }
-            .history-panel { border-top: 1px solid var(--sub); padding-top: 1.5rem; min-height: 300px; }
+        .glitch span { color: var(--main); text-shadow: 0 0 15px var(--main); }
+
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.8;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            20% { clip: rect(62px, 9999px, 42px, 0); }
+            100% { clip: rect(89px, 9999px, 98px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            100% { clip: rect(10px, 9999px, 30px, 0); }
+        }
+
+        .typing-text {
+            font-size: 1.1rem;
+            color: var(--main);
+            margin-bottom: 3rem;
+            height: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .btn-primary {
+            background: var(--main);
+            color: var(--bg);
+            padding: 1.2rem 2.5rem;
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: 0.3s;
+            display: inline-block;
+            border: 1px solid var(--main);
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-primary:hover {
+            background: var(--bg);
+            color: var(--main);
+            box-shadow: 0 0 20px var(--main);
+        }
+
+        /* UTILITY */
+        .section { padding: 8rem 5%; border-top: 1px solid var(--sub); }
+        .section-title { font-size: 1.5rem; margin-bottom: 3rem; text-transform: uppercase; }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            border: 1px solid var(--sub);
+            padding: 2rem;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--main);
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .preview-mockup {
+            background: #000;
+            border: 1px solid var(--main);
+            padding: 2rem;
+            text-align: left;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .footer {
+            padding: 4rem 5%;
+            border-top: 1px solid var(--sub);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--sub);
+        }
+
+        .fade-in { opacity: 0; transform: translateY(20px); transition: 0.8s; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero-content { padding: 1.5rem; }
         }
     </style>
 </head>
 <body>
 
-    <div id="startup-modal">
-        <div class="modal-content">
-            <div class="modal-header">SPEEDTEST_OS // BOOT_SEQUENCE</div>
-            <div class="guide-box">
-                <div class="guide-item"><span class="guide-key">TYPE:</span><span class="guide-desc">Switch between Normal text and Programming Code.</span></div>
-                <div class="guide-item"><span class="guide-key">CONFIG:</span><span class="guide-desc">Select Difficulty and Duration from the top menu.</span></div>
-                <div class="guide-item"><span class="guide-key">ACTION:</span><span class="guide-desc">The timer starts on your first keystroke.</span></div>
-                <div class="guide-item"><span class="guide-key">RESET:</span><span class="guide-desc">Press <span style="color:var(--text)">TAB</span> at any time to restart.</span></div>
-            </div>
-            <button class="btn-init" onclick="closeModal()">Initialize System</button>
+    <nav class="navbar">
+        <div class="logo">SPEEDTEST<span>_OS</span></div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#preview">Log_Preview</a></li>
+            <li><a href="game.html" class="nav-btn">Execute_Start</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <canvas id="matrix-canvas"></canvas>
+        <div class="hero-content fade-in">
+            <div class="boot-status">[BOOTING_VERSION_2.0.4]</div>
+            <h1 class="glitch" data-text="TERMINAL TYPE_MASTER">
+                TERMINAL <span>TYPE_MASTER</span>
+            </h1>
+            <p class="typing-text" id="typing-text"></p>
+            <a href="game.html" class="btn-primary">Initialize_Session</a>
         </div>
-    </div>
+    </section>
 
-    <div class="dashboard">
-        <div class="main-game-area">
-            <div class="controls-header">
-                <div class="nav-group">
-                    <span class="nav-label">MODE:</span>
-                    <button class="btn-config btn-lvl" onclick="setLevel('easy')">EASY</button>
-                    <button class="btn-config btn-lvl active" onclick="setLevel('medium')">MED</button>
-                    <button class="btn-config btn-lvl" onclick="setLevel('hard')">HARD</button>
-                </div>
-                <div class="nav-group">
-                    <span class="nav-label">TYPE:</span>
-                    <button class="btn-config btn-type active" onclick="setMode('normal')">NORMAL</button>
-                    <button class="btn-config btn-type" onclick="setMode('code')">CODE</button>
-                </div>
-                <div class="nav-group">
-                    <span class="nav-label">SEC:</span>
-                    <button class="btn-config btn-time" onclick="setTime(15)">15</button>
-                    <button class="btn-config btn-time active" onclick="setTime(30)">30</button>
-                    <button class="btn-config btn-time" onclick="setTime(60)">60</button>
-                </div>
+    <section class="section" id="features">
+        <h2 class="section-title fade-in">System_Capabilities</h2>
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <span class="feature-icon">01</span>
+                <h3>REAL-TIME_WPM</h3>
+                <p>Advanced algorithmic tracking of keystrokes per minute with zero latency feedback loop.</p>
             </div>
-
-            <div id="progress-container"><div id="progress-bar"></div></div>
-
-            <div class="top-bar">
-                <div class="logo">ROOT@TERMINAL:~$ <span id="status-text" style="color:var(--text)">typing_test</span></div>
-                <div class="stats-row">
-                    <div class="stat-group"><span class="label">WPM</span><br><span id="wpm-val" class="value">00</span></div>
-                    <div class="stat-group"><span class="label">ACC</span><br><span id="acc-val" class="value">100%</span></div>
-                    <div class="stat-group"><span class="label">TIME</span><br><span id="timer-val" class="value">30</span></div>
-                </div>
+            <div class="feature-card fade-in">
+                <span class="feature-icon">02</span>
+                <h3>ACC_METRICS</h3>
+                <p>Bit-level accuracy measurement identifying specific character failures in your buffer.</p>
             </div>
-
-            <div id="typing-area" onclick="focusInput()">
-                <div id="words-wrapper">
-                    <div id="caret"></div>
-                </div>
-            </div>
-
-            <input type="text" id="hidden-input" spellcheck="false" autocomplete="off">
-
-            <div class="bottom-bar">
-                <p>[STATUS: LIVE <span id="live-clock">00:00:00</span>]</p>
-                <p>TAB Reset | CLICK Focus</p>
+            <div class="feature-card fade-in">
+                <span class="feature-icon">03</span>
+                <h3>CODE_MODE</h3>
+                <p>Toggle between linguistic prose and raw syntax libraries for developers.</p>
             </div>
         </div>
+    </section>
 
-        <div class="history-panel">
-            <div class="panel-header">DISK_LOG // HISTORY</div>
-            <ul id="history-list">
-                <li style="color:var(--sub)">No logs found.</li>
-            </ul>
+    <section class="section" id="preview">
+        <div class="preview-mockup fade-in">
+            <div style="color:var(--sub)">// SESSION_SNAPSHOT</div>
+            <div>ROOT@TERMINAL:~$ <span style="color:var(--text)">run speedtest --mode=hard</span></div>
+            <div>WPM: <span style="color:var(--text)">84</span> | ACC: <span style="color:var(--text)">97%</span></div>
+            <div style="margin-top: 2rem; color: var(--main);">
+                encryption protocol <span style="background:var(--error); color:white;">algrithm</span> firewall
+            </div>
+            <div style="margin-top: 1rem; color:var(--sub)">[STATUS: SYSTEM_READY]</div>
         </div>
-    </div>
+    </section>
 
-<script>
-const libraries = {
-    easy: "the be of and a to in he have it that for they with as not on she at by this we you do but from or which one would all will there say who make when can more if no out up".split(' '),
-    medium: "encryption mainframe protocol motherboard algorithm interface firewall back-door bandwidth database connectivity architecture overclocking repository application framework compression decryption hypervisor infrastructure middleware virtualization workstation".split(' '),
-    hard: "idiosyncrasy hexidecimal obfuscation reconnaissance vulnerability asynchronous polymorphism cryptography virtualization nomenclature thermodynamic quintessential labyrinthine phantasmagoria pseudonymity sesquipedalian xenotransplantation".split(' '),
-    code: ["const", "function()", "document.getElementById", "addEventListener", "console.log", "flex-direction:", "background-color:", "@media", "display:grid;", "<div>", "</span>", "href=\"#\"", "margin:0;", "box-sizing:", "Array.map()", "async", "await", "padding-bottom:"].sort(() => Math.random() - 0.5)
-};
+    <footer class="footer">
+        <div>© 2026 TERMINAL_TYPING_MASTER. LOCAL_HOST</div>
+        <div style="color:var(--main)">LINK_ESTABLISHED // Philippines_Region</div>
+        <div>STAY_PRODUCTIVE</div>
+    </footer>
 
-let currentLevel = 'medium';
-let currentAppMode = 'normal';
-let words = [];
-let currentWordIndex = 0;
-let currentCharIndex = 0;
-let startTime = null;
-let timerInterval = null;
-let maxTime = 30;
-let isPlaying = false;
-let mistakes = 0;
-let totalTyped = 0;
+    <script>
+        // --- MATRIX ANIMATION ---
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
 
-const wordsWrapper = document.getElementById('words-wrapper');
-const hiddenInput = document.getElementById('hidden-input');
-const historyList = document.getElementById('history-list');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
 
-function closeModal() {
-    const modal = document.getElementById('startup-modal');
-    modal.style.opacity = '0';
-    setTimeout(() => { modal.style.display = 'none'; focusInput(); }, 400);
-}
+        const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%#&@".split("");
+        const fontSize = 16;
+        const columns = Math.floor(width / fontSize);
+        const drops = Array(columns).fill(1);
 
-function updateLiveClock() {
-    document.getElementById('live-clock').innerText = new Date().toTimeString().split(' ')[0];
-}
-setInterval(updateLiveClock, 1000);
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(5, 5, 5, 0.05)";
+            ctx.fillRect(0, 0, width, height);
 
-function setLevel(lvl) {
-    currentLevel = lvl;
-    document.querySelectorAll('.btn-lvl').forEach(btn => {
-        btn.classList.remove('active');
-        if (btn.innerText.toLowerCase() === lvl.toLowerCase() || (lvl === 'medium' && btn.innerText === 'MED')) btn.classList.add('active');
-    });
-    setMode('normal');
-}
+            ctx.fillStyle = "#00ff41";
+            ctx.font = fontSize + "px monospace";
 
-function setMode(mode) {
-    currentAppMode = mode;
-    document.querySelectorAll('.btn-type').forEach(btn => btn.classList.toggle('active', btn.innerText.toLowerCase() === mode));
-    resetGame();
-}
+            for (let i = 0; i < drops.length; i++) {
+                const text = characters[Math.floor(Math.random() * characters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
 
-function setTime(t) {
-    maxTime = t;
-    document.querySelectorAll('.btn-time').forEach(btn => btn.classList.toggle('active', parseInt(btn.innerText) === t));
-    resetGame();
-}
-
-function generateWords() {
-    wordsWrapper.innerHTML = '<div id="caret"></div>';
-    words = [];
-    let lib = currentAppMode === 'code' ? libraries.code : libraries[currentLevel];
-    for(let i=0; i<100; i++) {
-        const wordStr = lib[Math.floor(Math.random() * lib.length)];
-        words.push(wordStr);
-        const wordDiv = document.createElement('div');
-        wordDiv.className = 'word';
-        wordDiv.style.display = "inline-block";
-        wordStr.split('').forEach(char => {
-            const span = document.createElement('span');
-            span.className = 'letter';
-            span.innerText = char;
-            wordDiv.appendChild(span);
-        });
-        wordsWrapper.appendChild(wordDiv);
-    }
-    setTimeout(updateCaret, 50);
-}
-
-function updateCaret() {
-    const wordEls = wordsWrapper.getElementsByClassName('word');
-    const currentWordEl = wordEls[currentWordIndex];
-    if (!currentWordEl) return;
-    const currentCharEl = currentWordEl.children[currentCharIndex];
-    const caretEl = document.getElementById('caret');
-    let left = currentCharEl ? currentCharEl.offsetLeft : currentWordEl.lastElementChild.offsetLeft + currentWordEl.lastElementChild.offsetWidth;
-    let top = currentWordEl.offsetTop;
-    caretEl.style.left = left + 'px';
-    caretEl.style.top = top + 'px';
-    wordsWrapper.style.transform = top > 30 ? `translateY(-${top - 5}px)` : `translateY(0)`;
-}
-
-function focusInput() { if(document.getElementById('startup-modal').style.display !== 'none') return; hiddenInput.focus(); }
-
-hiddenInput.addEventListener('input', (e) => {
-    if (!isPlaying && e.target.value.length > 0) startTimer();
-    const inputVal = e.target.value;
-    const currentWordStr = words[currentWordIndex];
-    const lastChar = inputVal[inputVal.length - 1];
-
-    if (lastChar === ' ') {
-        if (inputVal.trim().length > 0) {
-            currentWordIndex++; currentCharIndex = 0;
-            hiddenInput.value = ''; totalTyped += currentWordStr.length + 1;
-        } else { hiddenInput.value = ''; }
-    } else {
-        const charIdx = inputVal.length - 1;
-        const targetLetterEl = wordsWrapper.getElementsByClassName('word')[currentWordIndex].children[charIdx];
-        if (targetLetterEl) {
-            if (inputVal[charIdx] === currentWordStr[charIdx]) { targetLetterEl.className = 'letter correct'; } 
-            else { targetLetterEl.className = 'letter incorrect'; mistakes++; }
-            currentCharIndex = inputVal.length;
+                if (drops[i] * fontSize > height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
         }
-    }
-    updateCaret(); calculateStats();
-});
 
-function startTimer() {
-    isPlaying = true; startTime = Date.now();
-    timerInterval = setInterval(() => {
-        const elapsed = Math.floor((Date.now() - startTime) / 1000);
-        const remaining = maxTime - elapsed;
-        document.getElementById('timer-val').innerText = Math.max(0, remaining).toString().padStart(2, '0');
-        document.getElementById('progress-bar').style.width = `${(elapsed / maxTime) * 100}%`;
-        if (remaining <= 0) endGame();
-    }, 200);
-}
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
 
-function calculateStats() {
-    if (!startTime) return;
-    const elapsedMinutes = (Date.now() - startTime) / 60000;
-    const wpm = Math.round((totalTyped / 5) / elapsedMinutes) || 0;
-    const acc = Math.max(0, Math.round(((totalTyped - mistakes) / (totalTyped + currentCharIndex)) * 100)) || 100;
-    document.getElementById('wpm-val').innerText = wpm.toString().padStart(2, '0');
-    document.getElementById('acc-val').innerText = acc + '%';
-}
+        setInterval(drawMatrix, 50);
 
-function endGame() {
-    clearInterval(timerInterval); isPlaying = false; hiddenInput.disabled = true;
-    saveToHistory(document.getElementById('wpm-val').innerText, document.getElementById('acc-val').innerText, currentLevel, maxTime);
-}
+        // --- TYPING ANIMATION ---
+        const phrases = [
+            "> Initializing neural link...",
+            "> Optimizing keystroke buffer...",
+            "> Mastering the terminal interface...",
+            "> High-speed data entry enabled."
+        ];
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typingElement = document.getElementById('typing-text');
 
-function saveToHistory(wpm, acc, lvl, dur) {
-    if (historyList.innerHTML.includes("No logs")) historyList.innerHTML = '';
-    const timestamp = new Date().toTimeString().split(' ')[0];
-    const li = document.createElement('li');
-    li.className = 'history-item';
-    li.innerHTML = `<div class="log-time">[${timestamp}]</div><span style="color:var(--text)">${currentAppMode.toUpperCase()}: ${lvl.toUpperCase()} ${dur}S</span><div style="display:flex; justify-content:space-between; margin-top:5px"><span>${wpm} WPM</span><span>${acc} ACC</span></div>`;
-    historyList.prepend(li);
-}
+        function typeAnimation() {
+            const currentPhrase = phrases[phraseIndex];
+            typingElement.textContent = isDeleting 
+                ? currentPhrase.substring(0, charIndex--) 
+                : currentPhrase.substring(0, charIndex++);
 
-function resetGame() {
-    clearInterval(timerInterval); isPlaying = false; currentWordIndex = 0; currentCharIndex = 0; mistakes = 0; totalTyped = 0; startTime = null;
-    hiddenInput.disabled = false; hiddenInput.value = ''; document.getElementById('progress-bar').style.width = '0%';
-    document.getElementById('timer-val').innerText = maxTime.toString().padStart(2, '0');
-    document.getElementById('wpm-val').innerText = '00'; document.getElementById('acc-val').innerText = '100%';
-    generateWords(); focusInput();
-}
+            let typeSpeed = isDeleting ? 30 : 60;
 
-window.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); resetGame(); } });
-window.onload = () => { generateWords(); updateLiveClock(); };
-</script>
+            if (!isDeleting && charIndex === currentPhrase.length + 1) {
+                typeSpeed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 500;
+            }
+            setTimeout(typeAnimation, typeSpeed);
+        }
+
+        typeAnimation();
+
+        // --- INTERSECTION OBSERVER ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
 </body>
 </html>
